@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gossos en adopcio - Barcelona</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #121212;
+      color: #e1e1e1;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      border-bottom: 2px solid #0d6efd;
+      padding: 1.5rem 2rem;
+    }
+    header h1 { color: #0d6efd; font-size: 1.6rem; }
+    header p { color: #aaa; font-size: 0.9rem; margin-top: 0.25rem; }
+
+    .stats-bar {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      padding: 1rem 2rem;
+      background: #1e1e1e;
+      border-bottom: 1px solid #333;
+      font-size: 0.85rem;
+    }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat-label { color: #888; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { color: #fff; font-weight: 600; font-size: 1rem; }
+    .stat-value.green { color: #28a745; }
+    .stat-value.orange { color: #fd7e14; }
+    .stat-value.blue { color: #0d6efd; }
+
+    .controls {
+      padding: 1rem 2rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #181818;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .controls input, .controls select {
+      background: #2a2a2a;
+      border: 1px solid #444;
+      color: #e1e1e1;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .controls input { width: 220px; }
+    .filter-btn {
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #e1e1e1;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+    .filter-btn.active { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+
+    .dogs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+      padding: 1.5rem 2rem;
+    }
+
+    .dog-card {
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .dog-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 24px rgba(13, 110, 253, 0.2);
+    }
+    .dog-card.new-today {
+      border-color: #28a745;
+      box-shadow: 0 0 0 1px #28a74566;
+    }
+    .dog-card.adopted {
+      opacity: 0.45;
+      filter: grayscale(80%);
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge.new { background: #28a745; color: #fff; }
+    .badge.adopted { background: #6c757d; color: #fff; }
+
+    .dog-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #2a2a2a;
+    }
+    .dog-img-placeholder {
+      width: 100%;
+      height: 200px;
+      background: #2a2a2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+
+    .dog-info {
+      padding: 0.9rem 1rem;
+    }
+    .dog-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+    .dog-meta {
+      font-size: 0.8rem;
+      color: #999;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .dog-meta span::before { content: "• "; }
+    .dog-meta span:first-child::before { content: ""; }
+    .dog-dates {
+      font-size: 0.72rem;
+      color: #666;
+      margin-top: 0.5rem;
+      line-height: 1.5;
+    }
+    .dog-link {
+      display: inline-block;
+      margin-top: 0.65rem;
+      padding: 0.35rem 0.9rem;
+      background: #0d6efd;
+      color: #fff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .dog-link:hover { background: #0b5ed7; }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: #666;
+    }
+    .empty-state h2 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+
+    .scrape-history {
+      margin: 0 2rem 2rem;
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .scrape-history h3 {
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      color: #888;
+      border-bottom: 1px solid #2e2e2e;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .scrape-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .scrape-table th {
+      text-align: left;
+      padding: 0.5rem 1rem;
+      color: #666;
+      font-weight: 500;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .scrape-table td {
+      padding: 0.45rem 1rem;
+      border-bottom: 1px solid #222;
+      color: #ccc;
+    }
+    .scrape-table tr:last-child td { border-bottom: none; }
+
+    .last-updated {
+      text-align: center;
+      color: #555;
+      font-size: 0.75rem;
+      padding: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .dogs-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 1rem; }
+      .stats-bar, .controls { padding: 1rem; }
+    }
+    @media (max-width: 400px) {
+      .dogs-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Gossos en adopcio - Barcelona</h1>
+  <p>Dades de <a href="https://petshelter.miwuki.com/perros-en-adopcion/barcelona/" target="_blank" style="color:#4d8efd">Miwuki Pet Shelter</a> &mdash; actualitzat automaticament cada dia</p>
+</header>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat"><span class="stat-label">Disponibles</span><span class="stat-value blue" id="statAvailable">—</span></div>
+  <div class="stat"><span class="stat-label">Nous avui</span><span class="stat-value green" id="statNew">—</span></div>
+  <div class="stat"><span class="stat-label">Adoptats (total)</span><span class="stat-value orange" id="statAdopted">—</span></div>
+  <div class="stat"><span class="stat-label">Total registrats</span><span class="stat-value" id="statTotal">—</span></div>
+  <div class="stat"><span class="stat-label">Ultima actualitzacio</span><span class="stat-value" id="statLastRun">—</span></div>
+</div>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Cerca per nom, raca..." oninput="renderDogs()" />
+  <select id="statusFilter" onchange="renderDogs()">
+    <option value="available">Disponibles</option>
+    <option value="all">Tots</option>
+    <option value="adopted">Adoptats</option>
+    <option value="new">Nous (ultimes 24h)</option>
+  </select>
+  <button class="filter-btn active" id="sortNewest" onclick="setSort('newest')">Mes recents primer</button>
+  <button class="filter-btn" id="sortName" onclick="setSort('name')">Per nom</button>
+</div>
+
+<div class="dogs-grid" id="dogsGrid"></div>
+
+<div class="scrape-history" id="scrapeHistory" style="display:none">
+  <h3>Historial d'actualitzacions</h3>
+  <table class="scrape-table">
+    <thead><tr>
+      <th>Data</th><th>Trobats</th><th>Nous</th><th>Adoptats</th><th>Total disponibles</th>
+    </tr></thead>
+    <tbody id="scrapeTableBody"></tbody>
+  </table>
+</div>
+
+<p class="last-updated" id="lastUpdated"></p>
+
+<script>
+  let allDogs = [];
+  let currentSort = 'newest';
+
+  function setSort(s) {
+    currentSort = s;
+    document.getElementById('sortNewest').classList.toggle('active', s === 'newest');
+    document.getElementById('sortName').classList.toggle('active', s === 'name');
+    renderDogs();
+  }
+
+  function isToday(dateStr) {
+    if (!dateStr) return false;
+    const d = new Date(dateStr);
+    const now = new Date();
+    return d.toDateString() === now.toDateString();
+  }
+
+  function isWithin24h(dateStr) {
+    if (!dateStr) return false;
+    return (Date.now() - new Date(dateStr).getTime()) < 86400000;
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('ca-ES', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function renderDogs() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const grid = document.getElementById('dogsGrid');
+
+    let filtered = allDogs.filter(dog => {
+      const text = [dog.name, dog.breed, dog.age, dog.gender, dog.shelter, dog.raw_text]
+        .filter(Boolean).join(' ').toLowerCase();
+      if (query && !text.includes(query)) return false;
+      if (statusFilter === 'available') return dog.status === 'available';
+      if (statusFilter === 'adopted') return dog.status === 'adopted';
+      if (statusFilter === 'new') return isWithin24h(dog.first_seen);
+      return true;
+    });
+
+    // Sort
+    if (currentSort === 'newest') {
+      filtered.sort((a, b) => new Date(b.first_seen) - new Date(a.first_seen));
+    } else {
+      filtered.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ca'));
+    }
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <h2>Cap gos trobat</h2>
+        <p>Prova amb altres filtres o espera a la propera actualitzacio.</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(dog => {
+      const isNew = isWithin24h(dog.first_seen);
+      const isAdopted = dog.status === 'adopted';
+      const badge = isAdopted
+        ? '<span class="badge adopted">Adoptat</span>'
+        : (isNew ? '<span class="badge new">Nou</span>' : '');
+      const cardClass = isAdopted ? 'dog-card adopted' : (isNew ? 'dog-card new-today' : 'dog-card');
+      const img = dog.image
+        ? `<img class="dog-img" src="${escHtml(dog.image)}" alt="${escHtml(dog.name || '')}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+          + `<div class="dog-img-placeholder" style="display:none">🐶</div>`
+        : `<div class="dog-img-placeholder">🐶</div>`;
+
+      const meta = [dog.breed, dog.age, dog.gender, dog.shelter]
+        .filter(Boolean)
+        .map(v => `<span>${escHtml(v)}</span>`)
+        .join('');
+
+      return `<div class="${cardClass}">
+        ${badge}
+        ${img}
+        <div class="dog-info">
+          <div class="dog-name">${escHtml(dog.name || 'Sense nom')}</div>
+          ${meta ? `<div class="dog-meta">${meta}</div>` : ''}
+          <div class="dog-dates">
+            Primera vegada: ${formatDate(dog.first_seen)}<br>
+            ${isAdopted ? `Adoptat: ${formatDate(dog.adopted_date)}` : `Ultima vegada: ${formatDate(dog.last_seen)}`}
+          </div>
+          ${dog.url ? `<a class="dog-link" href="${escHtml(dog.url)}" target="_blank" rel="noopener">Veure a Miwuki</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function updateStats(data) {
+    const dogs = Object.values(data.dogs);
+    const available = dogs.filter(d => d.status === 'available').length;
+    const adopted = dogs.filter(d => d.status === 'adopted').length;
+    const newToday = dogs.filter(d => isWithin24h(d.first_seen)).length;
+    const lastScrape = data.scrapes.at(-1);
+
+    document.getElementById('statAvailable').textContent = available;
+    document.getElementById('statNew').textContent = newToday;
+    document.getElementById('statAdopted').textContent = adopted;
+    document.getElementById('statTotal').textContent = dogs.length;
+    document.getElementById('statLastRun').textContent = lastScrape
+      ? formatDate(lastScrape.timestamp) : 'Mai';
+    document.getElementById('lastUpdated').textContent =
+      lastScrape ? `Darrera actualitzacio: ${formatDate(lastScrape.timestamp)}` : '';
+  }
+
+  function updateHistory(scrapes) {
+    if (!scrapes || scrapes.length === 0) return;
+    const tbody = document.getElementById('scrapeTableBody');
+    tbody.innerHTML = [...scrapes].reverse().slice(0, 20).map(s => `
+      <tr>
+        <td>${formatDate(s.timestamp)}</td>
+        <td>${s.found ?? '—'}</td>
+        <td style="color:#28a745">${s.new ?? '—'}</td>
+        <td style="color:#fd7e14">${s.adopted ?? '—'}</td>
+        <td>${s.total_available ?? '—'}</td>
+      </tr>`).join('');
+    document.getElementById('scrapeHistory').style.display = 'block';
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch('data/dogs.json?t=' + Date.now());
+      const data = await res.json();
+      allDogs = Object.values(data.dogs);
+      updateStats(data);
+      updateHistory(data.scrapes);
+      renderDogs();
+    } catch (e) {
+      document.getElementById('dogsGrid').innerHTML =
+        `<div class="empty-state" style="grid-column:1/-1">
+          <h2>No hi ha dades encara</h2>
+          <p>Executa el scraper per primera vegada:<br>
+          <code style="color:#aaa">cd scraper && python miwuki_scraper.py</code></p>
+        </div>`;
+    }
+  }
+
+  loadData();
+</script>
+</body>
+</html>
