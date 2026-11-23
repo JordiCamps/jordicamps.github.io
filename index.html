@@ -1,63 +1,545 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ca">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy</title>
+
+    <title>Jordi Camps — Projectes i experiments</title>
+    <meta name="description"
+          content="Projectes personals, experiments i software de Jordi Camps.">
+
     <style>
+        :root {
+            --bg: #0f1115;
+            --card: #171a21;
+            --text: #f1f3f5;
+            --muted: #9ca3af;
+            --accent: #6ea8fe;
+            --border: #292e38;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
             line-height: 1.6;
             margin: 0;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 70px 24px 50px;
+        }
+
+        header {
+            margin-bottom: 55px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 8px;
+            letter-spacing: -0.04em;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 6px;
+            padding-top: 8px;
+            flex-shrink: 0;
+        }
+
+        .language-selector button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: .85rem;
+            font-weight: 600;
+            padding: 4px 6px;
+            cursor: pointer;
+        }
+
+        .language-selector button:hover,
+        .language-selector button.active {
+            color: var(--accent);
+        }
+
+        .separator {
+            color: var(--border);
+            padding-top: 4px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin: 45px 0 18px;
+        }
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+        }
+
+        .project {
+            display: block;
             padding: 20px;
-            background-color: #121212;
-            color: #ffffff;
-            max-width: 700px;
-            margin: auto;
-        }
-        h1, h2 {
-            color: #0d6efd;
-        }
-        p, footer {
-            color: #e1e1e1;
-        }
-        a {
-            color: #0d6efd;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
             text-decoration: none;
+            color: inherit;
+            transition: border-color .15s ease, transform .15s ease;
         }
-        a:hover {
-            text-decoration: underline;
+
+        a.project:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
         }
+
+        .project h3 {
+            margin: 0 0 7px;
+            font-size: 1.05rem;
+            color: var(--accent);
+        }
+
+        .project p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .94rem;
+        }
+
+        .project .url {
+            display: block;
+            margin-top: 12px;
+            color: #737b8c;
+            font-size: .8rem;
+            overflow-wrap: anywhere;
+        }
+
         footer {
-            text-align: center;
-            margin-top: 40px;
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        footer a {
+            color: var(--muted);
+        }
+
+        footer a:hover {
+            color: var(--accent);
+        }
+
+        [data-lang] {
+            display: none;
+        }
+
+        html.lang-ca [data-lang="ca"],
+        html.lang-en [data-lang="en"] {
+            display: inline;
+        }
+
+        p[data-lang],
+        h2[data-lang] {
+            display: none;
+        }
+
+        html.lang-ca p[data-lang="ca"],
+        html.lang-ca h2[data-lang="ca"],
+        html.lang-en p[data-lang="en"],
+        html.lang-en h2[data-lang="en"] {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding-top: 45px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .projects {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
+
+    <script>
+        (function () {
+            const saved = localStorage.getItem("language");
+
+            let language = saved;
+
+            if (!language) {
+                language = navigator.language
+                    .toLowerCase()
+                    .startsWith("ca") ? "ca" : "en";
+            }
+
+            document.documentElement.classList.add("lang-" + language);
+            document.documentElement.lang = language;
+        })();
+    </script>
 </head>
+
 <body>
-    <h1>Privacy Policy for Bookz</h1>
-    <p>Last updated: 11th February 2024</p>
+<main>
 
-    <h2>About Bookz</h2>
-    <p>I am committed to protecting your privacy. This privacy policy explains how I handle any personal data I may obtain from you (spoilert alert: I don't) and how I ensure its protection.</p>
+    <header>
+        <div class="header-top">
+            <div>
+                <h1>Jordi Camps</h1>
 
-    <h2>No Data Collection</h2>
-    <p>I am proud to state that Bookz is an entirely offline app that does not collect, store, or transmit any personal data. My commitment to your privacy means I do not have any databases storing user data, nor do I engage in any data collection practices.</p>
+                <p data-lang="ca">
+                    Projectes, experiments i software.
+                </p>
 
-    <h2>Offline Functionality</h2>
-    <p>All functionalities of Bookz are available without any need for an internet connection. Data and preferences are stored locally on your device and are never sent to any server or third party.</p>
+                <p data-lang="en">
+                    Software, side projects and experiments.
+                </p>
+            </div>
 
-    <h2>Your Data, Your Device</h2>
-    <p>Since Bookz operates offline, all data generated or used by the app remains on your device. I do not have access to this data, and it is your responsibility to manage and protect it.</p>
+            <nav class="language-selector" aria-label="Language">
+                <button id="lang-ca" onclick="setLanguage('ca')">CA</button>
+                <span class="separator">/</span>
+                <button id="lang-en" onclick="setLanguage('en')">EN</button>
+            </nav>
+        </div>
+    </header>
 
-    <h2>Contact Me</h2>
-    <p>If you have any questions or concerns about this privacy policy, please contact me at jay.kms.biz@gmail.com.</p>
 
-    <h2>Policy Changes</h2>
-    <p>I may update this Privacy Policy from time to time. I encourage you to review this policy periodically to be informed of how I am protecting your information.</p>
+    <section>
+
+        <h2 data-lang="ca">Projectes</h2>
+        <h2 data-lang="en">Projects</h2>
+
+        <div class="projects">
+
+
+            <!-- JOANOT -->
+
+            <a class="project" href="https://joanot.cat/">
+                <h3>Joanot</h3>
+
+                <p data-lang="ca">
+                    Un catàleg i motor de descoberta de literatura en català
+                    que connecta obres, autors, gèneres, premis i altres
+                    dades literàries.
+                </p>
+
+                <p data-lang="en">
+                    A catalog and discovery engine for Catalan literature,
+                    connecting books, authors, genres, awards and literary
+                    metadata.
+                </p>
+
+                <span class="url">joanot.cat</span>
+            </a>
+
+
+            <!-- BOOKZ -->
+
+            <div class="project">
+                <h3>Bookz</h3>
+
+                <p data-lang="ca">
+                    Experiment per convertir llibres físics en una experiència
+                    semblant a un audiollibre. A partir de fotografies de les
+                    pàgines, aplicava visió per computador per detectar-ne la
+                    geometria i corregir la perspectiva, OCR per extreure'n el
+                    text i LLMs per identificar personatges i assignar-los
+                    diferents veus de síntesi.
+                </p>
+
+                <p data-lang="en">
+                    An experiment for turning physical books into an
+                    audiobook-like experience. It used computer vision to
+                    detect page geometry and correct perspective, OCR to
+                    extract the text, and LLMs to identify characters and
+                    assign different text-to-speech voices.
+                </p>
+
+                <span class="url"
+                      data-lang="ca">Experiment arxivat</span>
+
+                <span class="url"
+                      data-lang="en">Archived experiment</span>
+            </div>
+
+
+            <!-- DEEKTA -->
+
+            <a class="project"
+               href="https://github.com/JordiCamps/deekta">
+
+                <h3>Deekta</h3>
+
+                <p data-lang="ca">
+                    Una petita eina de dictat per a Windows basada en l'API
+                    d'OpenAI. Permet escriure amb la veu pràcticament en
+                    qualsevol aplicació i ofereix dictat en llengües com el
+                    català, tradicionalment poc cobertes per les eines natives.
+                </p>
+
+                <p data-lang="en">
+                    A lightweight Windows dictation tool powered by the OpenAI
+                    API. It enables voice typing in virtually any application,
+                    including languages such as Catalan that have traditionally
+                    been poorly supported by native dictation tools.
+                </p>
+
+                <span class="url">
+                    github.com/JordiCamps/deekta
+                </span>
+            </a>
+
+
+            <!-- REPLAYLIST -->
+
+            <a class="project"
+               href="https://github.com/JordiCamps/RePlayList">
+
+                <h3>RePlayList</h3>
+
+                <p data-lang="ca">
+                    Fork i recuperació d'un projecte open source abandonat
+                    per transferir playlists entre diferents serveis de
+                    música en streaming.
+                </p>
+
+                <p data-lang="en">
+                    A fork and revival of an abandoned open-source project
+                    for transferring playlists between different music
+                    streaming services.
+                </p>
+
+                <span class="url">
+                    github.com/JordiCamps/RePlayList
+                </span>
+            </a>
+
+
+            <!-- TRIPTICK -->
+
+            <a class="project"
+               href="https://triptick.calxic.net/">
+
+                <h3>TripTick</h3>
+
+                <p data-lang="ca">
+                    Planificador de viatges que utilitza llenguatge natural
+                    i optimització de rutes per repartir llocs entre diversos
+                    dies. Té en compte els hotels i els punts d'inici i final
+                    de cada jornada, visualitza els recorreguts i pot suggerir
+                    nous llocs per descobrir.
+                </p>
+
+                <p data-lang="en">
+                    A travel planner using natural language and route
+                    optimization to distribute places across multiple days.
+                    It takes hotels and daily start/end points into account,
+                    visualizes each day's route and can suggest additional
+                    places worth discovering.
+                </p>
+
+                <span class="url">triptick.calxic.net</span>
+            </a>
+
+
+            <!-- SKYRIM ALCHEMY -->
+
+            <a class="project"
+               href="https://skyrim.calxic.net/">
+
+                <h3>Skyrim Alchemy</h3>
+
+                <p data-lang="ca">
+                    Eina per explorar ingredients, efectes i combinacions
+                    d'alquímia a Skyrim i trobar pocions eficients a partir
+                    dels ingredients disponibles.
+                </p>
+
+                <p data-lang="en">
+                    A tool for exploring ingredients, effects and alchemy
+                    combinations in Skyrim, helping find efficient potions
+                    from the ingredients available.
+                </p>
+
+                <span class="url">skyrim.calxic.net</span>
+            </a>
+
+
+            <!-- DOSSIER X -->
+
+            <a class="project"
+               href="https://dossierx.calxic.net/">
+
+                <h3>Dossier X</h3>
+
+                <p data-lang="ca">
+                    Joc experimental d'investigació i misteri inspirat en el
+                    true crime, construït al voltant de casos, proves, pistes
+                    i una xarxa social fictícia que forma part de la
+                    investigació.
+                </p>
+
+                <p data-lang="en">
+                    An experimental mystery and investigation game inspired
+                    by true crime, built around cases, evidence, clues and a
+                    fictional social network that forms part of the
+                    investigation.
+                </p>
+
+                <span class="url">dossierx.calxic.net</span>
+            </a>
+
+
+            <!-- BARD -->
+
+            <a class="project"
+               href="https://bard.calxic.net/">
+
+                <h3>Bard</h3>
+
+                <p data-lang="ca">
+                    Assistent per a campanyes de Dungeons & Dragons que manté
+                    estructurats el lore, els personatges, els llocs i la
+                    història de la campanya. Processa gravacions de les
+                    sessions per generar-ne notes i enriquir progressivament
+                    el coneixement i la narrativa de la campanya.
+                </p>
+
+                <p data-lang="en">
+                    A Dungeons & Dragons campaign companion that maintains
+                    structured lore, characters, locations and campaign
+                    history. It processes session recordings into detailed
+                    notes and uses them to continuously enrich the campaign's
+                    knowledge base and narrative.
+                </p>
+
+                <span class="url">bard.calxic.net</span>
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- OTHER PROJECTS -->
+
+    <section>
+
+        <h2 data-lang="ca">Altres projectes</h2>
+        <h2 data-lang="en">Other projects</h2>
+
+        <div class="projects">
+
+            <a class="project"
+               href="https://casatop.calxic.net/">
+
+                <h3>CasaTop</h3>
+
+                <p data-lang="ca">
+                    Blog personal de la Lídia, allotjat dins la meva petita
+                    col·lecció de projectes web.
+                </p>
+
+                <p data-lang="en">
+                    Lídia's personal blog, hosted as part of my small
+                    collection of web projects.
+                </p>
+
+                <span class="url">casatop.calxic.net</span>
+            </a>
+
+        </div>
+    </section>
+
 
     <footer>
-        <p>&copy; 2024 Bookz. All rights reserved.</p>
+        Jordi Camps ·
+        <a href="https://github.com/JordiCamps">GitHub</a>
     </footer>
+
+</main>
+
+
+<script>
+    function setLanguage(language) {
+        document.documentElement.classList.remove("lang-ca", "lang-en");
+        document.documentElement.classList.add("lang-" + language);
+        document.documentElement.lang = language;
+
+        localStorage.setItem("language", language);
+
+        updateLanguageButtons(language);
+        updateMetadata(language);
+    }
+
+    function updateLanguageButtons(language) {
+        document.getElementById("lang-ca")
+            .classList.toggle("active", language === "ca");
+
+        document.getElementById("lang-en")
+            .classList.toggle("active", language === "en");
+    }
+
+    function updateMetadata(language) {
+        if (language === "ca") {
+            document.title = "Jordi Camps — Projectes i experiments";
+
+            document
+                .querySelector('meta[name="description"]')
+                .setAttribute(
+                    "content",
+                    "Projectes personals, experiments i software de Jordi Camps."
+                );
+        } else {
+            document.title = "Jordi Camps — Projects & Experiments";
+
+            document
+                .querySelector('meta[name="description"]')
+                .setAttribute(
+                    "content",
+                    "Personal projects, experiments and software by Jordi Camps."
+                );
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const language =
+            document.documentElement.classList.contains("lang-ca")
+                ? "ca"
+                : "en";
+
+        updateLanguageButtons(language);
+        updateMetadata(language);
+    });
+</script>
+
 </body>
 </html>
+```
